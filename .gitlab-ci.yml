@@ -1,0 +1,48 @@
+variables:
+  POSTGRES_DB: updatesystem
+  POSTGRES_USER: test
+  POSTGRES_PASSWORD: test
+  DB_HOST: db
+  DB_PORT: 5432
+  UPDATESYSTEM_DB_HOST: db
+
+image: reg.janbellenberg.de/updatesystem/ci-base:latest
+
+stages:
+  - build
+  - test
+
+quarkus-compile:
+  stage: build
+  script:
+    - cd updatesystem-backend
+    - mvn clean compile
+
+quarkus-test:
+  stage: test
+  needs:
+    - job: quarkus-compile
+  services:
+    - name: postgres:18
+      alias: db
+  script:
+    - cd updatesystem-backend
+    - mvn test
+
+angular-compile:
+  stage: build
+  script:
+    - cd updatesystem-frontend
+    - npm ci
+    - npm rum openapi-generate
+    - npm run build
+
+angular-test:
+  stage: test
+  needs:
+    - job: angular-compile
+  script:
+    - cd updatesystem-frontend
+    - npm ci
+    - npm rum openapi-generate
+    - npm run ci-test

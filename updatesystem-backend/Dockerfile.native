@@ -1,0 +1,30 @@
+# ========= Native build stage =========
+FROM ghcr.io/graalvm/native-image-community:21 AS build
+
+USER root
+WORKDIR /build
+
+# Install Maven (allowed in this image)
+RUN microdnf install -y maven && microdnf clean all
+
+# Copy entire repository
+COPY . .
+
+# Move to backend parent module
+WORKDIR /build/updatesystem-backend
+
+# Build native executable
+RUN mvn package -DskipTests -Dnative
+
+# ========= Runtime stage =========
+FROM registry.access.redhat.com/ubi9/ubi-minimal:9.4
+
+WORKDIR /work
+
+COPY --from=build \
+  /build/updatesystem-backend/updatesystem-backend-service/target/*-runner \
+  /work/application
+
+EXPOSE 8080
+
+CMD ["/work/application", "-Dquarkus.http.host=0.0.0.0"]

@@ -1,0 +1,41 @@
+<app-header
+  [title]="'Updatemanager'"
+  [username]="currentUser"
+  (logout)="handleLogout()">
+</app-header>
+
+<mat-sidenav-container class="sidenav-container">
+
+  <mat-sidenav mode="side" opened class="sidenav">
+    <mat-nav-list>
+
+      <a mat-list-item routerLink="/home">
+        <mat-icon matListItemIcon>home</mat-icon>
+        <span matListItemTitle>Home</span>
+      </a>
+
+      <a mat-list-item routerLink="/rules">
+        <mat-icon matListItemIcon>rule</mat-icon>
+        <span matListItemTitle>Verteilregeln</span>
+      </a>
+
+      <a mat-list-item routerLink="/softwareversions">
+        <mat-icon matListItemIcon>system_update</mat-icon>
+        <span matListItemTitle>Softwareversionen</span>
+      </a>
+
+      <a mat-list-item routerLink="/models">
+        <mat-icon matListItemIcon>devices</mat-icon>
+        <span matListItemTitle>Gerätemodelle</span>
+      </a>
+
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </mat-sidenav-content>
+
+</mat-sidenav-container>

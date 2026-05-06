@@ -1,0 +1,43 @@
+.container
+  padding: 20px
+  display: flex
+  flex-direction: column
+  gap: 20px
+
+.filter-card
+
+.filter-content
+  display: flex
+  flex-wrap: wrap
+  gap: 16px
+  padding-top: 16px
+  align-items: center
+
+  mat-form-field
+    // Basisbreite für Dropdowns
+    min-width: 200px
+
+  // Das Suchfeld soll wachsen und den Restplatz nehmen
+  .search-field
+    flex: 1
+    min-width: 250px
+
+.table-container
+  border-radius: 4px
+  overflow: hidden
+
+.status-toggle
+
+  pointer-events: none
+
+  &.mat-mdc-slide-toggle-checked
+    // Die Spur (Track) in Grün
+    --mdc-switch-selected-track-color: #4caf50
+    // Der Knopf (Handle) in Dunkelgrün (oder Weiß, je nach Geschmack)
+    --mdc-switch-selected-handle-color: #2e7d32
+
+
+  // -- 2. ZUSTAND: INAKTIV (GRAU) --
+  &:not(.mat-mdc-slide-toggle-checked)
+    --mdc-switch-unselected-track-color: #b0bec5
+    --mdc-switch-unselected-handle-color: #eceff1

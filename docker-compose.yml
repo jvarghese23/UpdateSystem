@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:18
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: updatesystem
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+
+  backend:
+    build:
+      context: .
+      dockerfile: updatesystem-backend/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      # --- Quarkus DB config (recommended) ---
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://db:5432/updatesystem
+      QUARKUS_DATASOURCE_USERNAME: test
+      QUARKUS_DATASOURCE_PASSWORD: test
+
+      # --- Swagger UI in prod ---
+      QUARKUS_SWAGGER_UI_ALWAYS_INCLUDE: "true"
+
+      # --- Networking ---
+      QUARKUS_HTTP_HOST: 0.0.0.0
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: ./updatesystem-frontend
+      dockerfile: Dockerfile
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+

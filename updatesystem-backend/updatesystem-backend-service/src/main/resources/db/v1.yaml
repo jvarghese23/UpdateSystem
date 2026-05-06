@@ -1,0 +1,189 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: SYP Gruppe
+      changes:
+
+        # --------------------------------------
+        # Table: model
+        # --------------------------------------
+        - createTable:
+            tableName: model
+            columns:
+              - column:
+                  name: id
+                  type: INTEGER
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: TEXT
+                  constraints:
+                    nullable: false
+
+        # --------------------------------------
+        # Table: software_version
+        # --------------------------------------
+        - createTable:
+            tableName: software_version
+            columns:
+              - column:
+                  name: build_number
+                  type: INTEGER
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: version_major
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: version_minor
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: version_patch
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: channel
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: url
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: info
+                  type: TEXT
+                  constraints:
+                    nullable: true
+              - column:
+                  name: model_id
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            constraintName: fk_sv_model
+            baseTableName: software_version
+            baseColumnNames: model_id
+            referencedTableName: model
+            referencedColumnNames: id
+            onDelete: CASCADE
+
+        # --------------------------------------
+        # Table: rule
+        # --------------------------------------
+        - createTable:
+            tableName: rule
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: description
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: software_version_build_number
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: replaces_id
+                  type: UUID
+                  constraints:
+                    nullable: true
+        - addForeignKeyConstraint:
+            constraintName: fk_rule_sv
+            baseTableName: rule
+            baseColumnNames: software_version_build_number
+            referencedTableName: software_version
+            referencedColumnNames: build_number
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            constraintName: fk_rule_rule
+            baseTableName: rule
+            baseColumnNames: replaces_id
+            referencedTableName: rule
+            referencedColumnNames: id
+            onDelete: SET NULL
+
+        # --------------------------------------
+        # Table: condition
+        # --------------------------------------
+        - createTable:
+            tableName: condition
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: attribute
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: operator
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: value
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rule_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            constraintName: fk_condition_rule
+            baseTableName: condition
+            baseColumnNames: rule_id
+            referencedTableName: rule
+            referencedColumnNames: id
+            onDelete: CASCADE
+
+        # --------------------------------------
+        # Table: admin
+        # --------------------------------------
+        - createTable:
+            tableName: admin
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: username
+                  type: TEXT
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: password_hash
+                  type: TEXT
+                  constraints:
+                    nullable: false

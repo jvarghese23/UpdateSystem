@@ -1,0 +1,875 @@
+openapi: 3.0.3
+info:
+  title: Update System API
+  version: '1.0'
+
+servers:
+  - url: http://localhost:8080/api/v1
+
+tags:
+  - name: admin
+    description: Operations related to System Administrators
+  - name: authentication
+    description: Operations related to Authentication
+  - name: software-version
+    description: Operations related to Software Versions
+  - name: model
+    description: Operations related to Models
+  - name: rule
+    description: Operations related to Rules
+  - name: device
+    description: Operations related to Client Devices
+
+paths:
+  /login:
+    post:
+      tags:
+        - authentication
+      summary: Login
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+              required:
+                - username
+                - password
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    description: Bearer token for authentication
+        '401':
+          description: Invalid credentials
+
+  ########################################
+  # ADMIN (CRUD)
+  ########################################
+  /admins:
+    get:
+      tags:
+        - admin
+      summary: List all admins
+      operationId: listAdmins
+      parameters:
+        - in: query
+          name: username
+          schema:
+            type: string
+          description: Filter by admin username
+      responses:
+        '200':
+          description: A list of admins
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Admin'
+    post:
+      tags:
+        - admin
+      summary: Create a new admin
+      operationId: createAdmin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminInput'
+      responses:
+        '201':
+          description: Admin created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin'
+        '400':
+          description: Invalid input
+
+  /admins/{username}:
+    get:
+      tags:
+        - admin
+      summary: Get admin by username
+      operationId: getAdminByUsername
+      parameters:
+        - in: path
+          name: username
+          schema:
+            type: string
+          required: true
+          description: Username of the admin to retrieve
+      responses:
+        '200':
+          description: The admin object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin'
+        '404':
+          description: Admin not found
+    patch:
+      tags:
+        - admin
+      summary: Update admin (e.g. change password)
+      operationId: updateAdmin
+      parameters:
+        - in: path
+          name: username
+          schema:
+            type: string
+          required: true
+          description: Username of the admin to update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminInput'
+      responses:
+        '200':
+          description: Admin updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin'
+        '400':
+          description: Invalid input
+        '404':
+          description: Admin not found
+    delete:
+      tags:
+        - admin
+      summary: Delete admin
+      operationId: deleteAdmin
+      parameters:
+        - in: path
+          name: username
+          schema:
+            type: string
+          required: true
+          description: Username of the admin to delete
+      responses:
+        '204':
+          description: Admin deleted successfully
+        '404':
+          description: Admin not found
+
+  ########################################
+  # MODELL (CRUD)
+  ########################################
+  /models:
+    get:
+      tags:
+        - model
+      summary: List all models
+      operationId: listModels
+      parameters:
+        - in: query
+          name: name
+          schema:
+            type: string
+          description: Filter by model name
+      responses:
+        '200':
+          description: A list of models
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Model'
+    post:
+      tags:
+        - model
+      summary: Create model
+      operationId: createModel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Model'
+      responses:
+        '201':
+          description: Model created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Model'
+        '400':
+          description: Invalid input
+
+  /models/{id}:
+    get:
+      tags:
+        - model
+      summary: Get model
+      operationId: getModelById
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            format: int32
+          required: true
+          description: ID of the model to retrieve
+      responses:
+        '200':
+          description: The model object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Model'
+        '404':
+          description: Model not found
+    put:
+      tags:
+        - model
+      summary: Update model
+      operationId: updateModel
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            format: int32
+          required: true
+          description: ID of the model to update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Model'
+      responses:
+        '200':
+          description: Model updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Model'
+        '404':
+          description: Model not found
+    delete:
+      tags:
+        - model
+      summary: Delete model
+      operationId: deleteModel
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: integer
+            format: int32
+          required: true
+          description: ID of the model to delete
+      responses:
+        '204':
+          description: Model deleted
+        '404':
+          description: Model not found
+
+  ########################################
+  # SOFTWAREVERSION (CRUD)
+  ########################################
+  /models/{modelId}/software-versions:
+    get:
+      tags:
+        - software-version
+      summary: List all software versions for a model
+      operationId: listSoftwareVersions
+      parameters:
+        - in: path
+          name: modelId
+          schema:
+            type: integer
+            format: int32
+          required: true
+        - in: query
+          name: major
+          schema:
+            type: integer
+          description: Filter by major version number.
+        - in: query
+          name: channel
+          schema:
+            type: string
+            enum:
+              - stable
+              - beta
+              - dev
+          description: Filter by release channel.
+      responses:
+        '200':
+          description: A list of software versions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SoftwareVersion'
+    post:
+      tags:
+        - software-version
+      summary: Create a software version
+      operationId: createSoftwareVersion
+      parameters:
+        - in: path
+          name: modelId
+          schema:
+            type: integer
+            format: int32
+          required: true
+          description: ID of the Model to attach the new software version to.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SoftwareVersion'
+      responses:
+        '201':
+          description: Software version created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SoftwareVersion'
+        '400':
+          description: Invalid input
+
+  /models/{modelId}/software-versions/{buildNr}:
+    get:
+      tags:
+        - software-version
+      summary: Get software version
+      operationId: getSoftwareVersionById
+      parameters:
+        - in: path
+          name: modelId
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - in: path
+          name: buildNr
+          required: true
+          schema:
+            type: integer
+          description: Build number of the software version
+      responses:
+        '200':
+          description: The software version object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SoftwareVersion'
+        '404':
+          description: Software version not found
+    put:
+      tags:
+        - software-version
+      summary: Update software version
+      operationId: updateSoftwareVersion
+      parameters:
+        - in: path
+          name: modelId
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - in: path
+          name: buildNr
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SoftwareVersion'
+      responses:
+        '200':
+          description: Software version updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SoftwareVersion'
+        '400':
+          description: Invalid input
+        '404':
+          description: Software version not found
+    delete:
+      tags:
+        - software-version
+      summary: Delete software version
+      operationId: deleteSoftwareVersion
+      parameters:
+        - in: path
+          name: modelId
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - in: path
+          name: buildNr
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Software version deleted
+        '404':
+          description: Software version not found
+
+  ########################################
+  # RULES (CRUD - No Update/PUT)
+  ########################################
+  /models/{modelId}/software-versions/{buildNr}/rules:
+    get:
+      tags:
+        - rule
+      summary: List all rules
+      operationId: listRules
+      parameters:
+        - in: path
+          name: modelId
+          schema:
+            type: integer
+            format: int32
+          required: true
+          description: ID of the Model whose rules to list.
+        - in: path
+          name: buildNr
+          schema:
+            type: integer
+            format: int32
+          required: true
+        - in: query
+          name: active
+          schema:
+            type: boolean
+          description: Filter by whether the rule is active
+      responses:
+        '200':
+          description: A list of rules (including their conditions)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Rule'
+    post:
+      tags:
+        - rule
+      summary: Create a new rule
+      description: Creates a new rule with conditions. Optionally specifies a rule to replace.
+      operationId: createRule
+      parameters:
+        - in: path
+          name: modelId
+          schema:
+            type: integer
+            format: int32
+          required: true
+          description: ID of the Model to create the rule for
+        - in: path
+          name: buildNr
+          schema:
+            type: integer
+            format: int32
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RuleInput'
+      responses:
+        '201':
+          description: Rule created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rule'
+        '400':
+          description: Invalid input
+
+  /models/{modelId}/software-versions/{buildNr}/rules/{id}:
+    get:
+      tags:
+        - rule
+      summary: Get rule by ID
+      operationId: getRuleById
+      parameters:
+        - in: path
+          name: modelId
+          schema:
+            type: integer
+            format: int32
+          required: true
+        - in: path
+          name: buildNr
+          schema:
+            type: integer
+            format: int32
+          required: true
+        - in: path
+          name: id
+          schema:
+            type: string
+            format: uuid
+          required: true
+          description: UUID of the rule
+      responses:
+        '200':
+          description: The rule object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rule'
+        '404':
+          description: Rule not found
+
+    patch:
+      tags:
+        - rule
+      summary: Activate or deactivate a rule
+      operationId: toggleRuleActive
+      parameters:
+        - in: path
+          name: modelId
+          schema:
+            type: integer
+            format: int32
+          required: true
+        - in: path
+          name: buildNr
+          schema:
+            type: integer
+            format: int32
+          required: true
+        - in: path
+          name: id
+          schema:
+            type: string
+            format: uuid
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                active:
+                  type: boolean
+                  description: Whether the rule should be active
+              required:
+                - active
+      responses:
+        '200':
+          description: Rule activation updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rule'
+        '400':
+          description: Invalid input
+        '404':
+          description: Rule not found
+
+    delete:
+      tags:
+        - rule
+      summary: Delete rule
+      operationId: deleteRule
+      parameters:
+        - in: path
+          name: modelId
+          schema:
+            type: integer
+            format: int32
+          required: true
+        - in: path
+          name: buildNr
+          schema:
+            type: integer
+            format: int32
+          required: true
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Rule deleted
+        '404':
+          description: Rule not found
+
+  ########################################
+  # DEVICES / CLIENTS
+  ########################################
+  /devices/poll:
+    post:
+      tags:
+        - device
+      summary: Check for updates
+      operationId: pollForUpdates
+      description: Allows a device to check if a new software version implies for its model and current conditions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                modelId:
+                  type: integer
+                  format: int32
+                channel:
+                  type: string
+                  enum:
+                    - stable
+                    - beta
+                    - dev
+                currentBuildNr:
+                  type: integer
+                attributes:
+                  type: object
+                  additionalProperties:
+                    type: string
+                  description: Key-value pairs of device attributes (e.g. region, provider) for rule evaluation.
+              required:
+                - modelId
+                - channel
+                - currentBuildNr
+      responses:
+        '200':
+          description: Update available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SoftwareVersion'
+        '204':
+          description: No update available
+
+
+components:
+  schemas:
+    Admin:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique ID of the Admin.
+        username:
+          type: string
+          description: Administrator's username.
+          example: 'admin'
+        password:
+          type: string
+          writeOnly: true
+          description: Login password.
+          example: 'password'
+      required:
+        - id
+        - username
+        - password
+
+    AdminInput:
+      type: object
+      description: Input model for creating or updating an Admin.
+      properties:
+        username:
+          type: string
+          description: Administrator's username.
+          example: "newAdmin"
+        password:
+          type: string
+          writeOnly: true
+          description: Login password.
+          example: 'newSecret'
+
+    SoftwareVersion:
+      type: object
+      description: Refers to a specific version of software.
+      properties:
+        major:
+          type: integer
+          description: Major version number.
+          example: 1
+        minor:
+          type: integer
+          description: Minor version number.
+          example: 2
+        patch:
+          type: integer
+          description: Patch version number.
+          example: 3
+        buildNr:
+          type: integer
+          description: Build number.
+          example: 456
+        channel:
+          type: string
+          description: Release channel.
+          enum:
+            - stable
+            - beta
+            - dev
+          example: 'stable'
+        url:
+          type: string
+          format: url
+          description: Download URL.
+          example: 'http://cdn.example.com/fw/1.2.3'
+        info:
+          type: string
+          description: Release notes.
+          example: 'Critical security fix.'
+        model:
+          $ref: '#/components/schemas/Model'
+      required:
+        - major
+        - minor
+        - patch
+        - buildNr
+        - channel
+        - url
+        - model
+
+    Model:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique ID of the Model.
+          format: int32
+          example: 42
+        name:
+          type: string
+          description: Name of the Model.
+          example: 'ModelX'
+      required:
+        - id
+        - name
+
+    Rule:
+      type: object
+      description: Defines a rule for software deployment.
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique ID (UUID) of the Rule.
+          example: 'a1b2c3d4-e5f6-7890-1234-567890abcdef'
+        description:
+          type: string
+          description: Description of the Rule.
+          example: 'Rollout for Telekom users'
+        active:
+          type: boolean
+          description: Indicates whether the rule is active.
+          example: true
+        conditions:
+          type: array
+          description: List of conditions belonging to this rule.
+          items:
+            $ref: '#/components/schemas/Condition'
+      required:
+        - id
+        - description
+        - active
+        - conditions
+
+    RuleInput:
+      type: object
+      description: Input model for creating a Rule.
+      properties:
+        description:
+          type: string
+          example: 'New Rule'
+        replaces:
+          type: string
+          format: uuid
+          description: Optional UUID of a rule this new rule should replace.
+        conditions:
+          type: array
+          description: List of conditions for the rule.
+          items:
+            $ref: '#/components/schemas/ConditionInput'
+      required:
+        - description
+        - conditions
+
+    Condition:
+      type: object
+      description: A condition that must be met for a rule to apply.
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique ID of the Condition
+        attribute:
+          type: string
+          description: The attribute to check (e.g., Provider).
+          example: 'Provider'
+        operator:
+          type: string
+          description: The comparison operator.
+          enum:
+            - equals
+            - not_equals
+          example: 'equals'
+        value:
+          type: string
+          description: The value to compare against.
+          example: 'Telekom'
+      required:
+        - id
+        - attribute
+        - operator
+        - value
+
+    ConditionInput:
+      type: object
+      description: Input model for creating a Condition embedded in a Rule.
+      properties:
+        attribute:
+          type: string
+          description: The attribute to check.
+          example: 'Provider'
+        operator:
+          type: string
+          description: The comparison operator.
+          enum:
+            - equals
+            - not_equals
+          example: 'equals'
+        value:
+          type: string
+          description: The value to compare against.
+          example: 'Telekom'
+      required:
+        - attribute
+        - operator
+        - value

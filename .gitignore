@@ -1,0 +1,74 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+.kotlin
+
+### IntelliJ IDEA ###
+# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+
+# Compiled output
+dist
+tmp
+out-tsc
+bazel-out
+
+# OpenAPI Generated Files
+/src/app/api/
+
+# Node
+
+/src/app/api/
+
+node_modules
+npm-debug.log
+yarn-error.log
+
+# IDEs and editors
+.idea/
+.idea/modules.xml
+.idea/jarRepositories.xml
+.idea/compiler.xml
+.idea/libraries/
+*.iws
+*.iml
+*.ipr
+
+# OpenAPI Generated Files
+/src/app/api/
+
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+.settings
+.springBeans
+.sts4-cache
+
+.history/*
+
+### VS Code ###
+.vscode/
+# Miscellaneous
+.angular/cache
+.sass-cache/
+connect.lock
+coverage
+libpeerconnection.log
+testem.log
+typings
+__screenshots__/
+
+### Mac OS ###
+# System files
+.DS_Store
+Thumbs.db
+
+target
+.angular

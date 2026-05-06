@@ -1,0 +1,26 @@
+.spacer
+  flex: 1 1 auto
+
+.header-actions
+  display: flex
+  align-items: center
+  gap: 10px
+
+.welcome-text
+  font-size: 14px
+  margin-right: 10px
+  @media (max-width: 600px)
+    display: none
+
+.app-header
+  position: sticky
+  top: 0
+  z-index: 1000
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2)
+
+  // HIER DIE FARBANPASSUNG:
+  // Überschreibt die Primary Color (Cyan) mit Rot
+  background-color: #cc0000 !important
+  color: white
+  button
+    color: white !important
